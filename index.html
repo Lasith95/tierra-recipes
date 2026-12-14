@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2b2118" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tierra Recipes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Tierra Specialty Cafe — Recipe Manual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            espresso: '#2b2118',
+            roast: '#4a3525',
+            terracotta: '#c25934',
+            'terracotta-dark': '#9c3e1e',
+            crema: '#fdf8f3',
+            latte: '#f3e8dc',
+            muted: '#6f5e50'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f6ede2;
+      background-image:
+        radial-gradient(circle at top right, rgba(194, 89, 52, 0.08), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(74, 53, 37, 0.08), transparent 45%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200' fill='none' stroke='%237c4928' stroke-opacity='0.18' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M25 25 L55 25 L43 48 L37 48 Z'/%3E%3Cpath d='M30 52 L50 52 L52 68 C52 72 48 75 40 75 C32 75 28 72 28 68 Z'/%3E%3Cpath d='M52 56 C58 56 58 65 52 65'/%3E%3Cellipse cx='115' cy='38' rx='9' ry='13' transform='rotate(25 115 38)'/%3E%3Cpath d='M111 27 C116 35 114 42 119 49'/%3E%3Crect x='145' y='28' width='26' height='14' rx='3'/%3E%3Cpath d='M171 35 L192 35' stroke-width='3'/%3E%3Cpath d='M158 42 L158 50 M153 50 L163 50'/%3E%3Cpath d='M35 135 L65 135 L60 165 L40 165 Z'/%3E%3Cpath d='M42 135 C42 128 58 128 58 135'/%3E%3Cpath d='M64 142 C72 142 72 158 62 158'/%3E%3Cpath d='M36 155 C24 155 26 136 18 132'/%3E%3Cpath d='M120 140 L160 140 C160 162 150 168 140 168 C130 168 120 162 120 140 Z'/%3E%3Cpath d='M160 145 C168 145 168 157 159 157'/%3E%3Cpath d='M115 172 L165 172'/%3E%3Cpath d='M133 128 C133 122 137 122 137 116 M143 130 C143 124 147 124 147 118'/%3E%3Cellipse cx='90' cy='100' rx='7' ry='10' transform='rotate(-30 90 100)'/%3E%3Cpath d='M86 92 C90 98 89 102 94 108'/%3E%3C/svg%3E");
+    }
+    .card { perspective: 1200px; height: 300px; cursor: pointer; }
+    @media (min-width: 640px) {
+      .card { height: 360px; }
+    }
+    .card-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .card.flipped {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      padding: 10px;
+      background: rgba(20, 14, 10, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+    }
+    @media (min-width: 768px) {
+      .card.flipped { padding: 24px; }
+    }
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+      max-width: 960px;
+      width: 100%;
+      height: auto;
+      max-height: 92dvh;
+    }
+    .card.flipped .card-back {
+      position: relative;
+      max-height: 92dvh;
+    }
+    .card-front, .card-back {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .card-back { transform: rotateY(180deg); }
+    .step-list { counter-reset: step-counter; }
+    .step-list li { counter-increment: step-counter; }
+    .step-list li::before {
+      content: counter(step-counter);
+      flex-shrink: 0; width: 20px; height: 20px; border-radius: 9999px;
+      background: #9c4a2d; color: #fff; font-size: 0.7rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; margin-top: 2px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .login-screen.hidden { display: none; }
+    .audio-panel.active { display: flex; }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .card { height: auto !important; perspective: none !important; break-inside: avoid; }
+      .card-inner { transform: none !important; }
+      .card-front { display: none !important; }
+      .card-back { position: static !important; transform: none !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="text-espresso min-h-screen antialiased font-sans">
+  <!-- Branch Login Screen -->
+  <div class="login-screen fixed inset-0 bg-gradient-to-br from-espresso to-roast flex items-center justify-center p-5 z-50" id="loginScreen">
+    <div class="bg-white rounded-2xl p-7 sm:p-8 max-w-md w-full shadow-2xl border-t-4 border-terracotta">
+      <div class="mb-5">
+        <span class="inline-block text-xs font-bold uppercase tracking-widest text-terracotta mb-1">Barista Portal</span>
+        <h2 class="text-2xl font-bold text-espresso">Tierra Specialty Cafe</h2>
+        <p class="text-sm text-muted mt-1">Select your branch and enter your password to access the Recipe Manual.</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="branchSelect" class="block text-sm font-semibold text-espresso mb-1">Branch</label>
+          <select id="branchSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#e0d5c8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-terracotta">
+            <option value="">-- Select Branch --</option>
+            <option value="OWNER">👑 OWNER (Admin)</option>
+            <option value="SLOT SHAHAMMA">SLOT SHAHAMMA</option>
+            <option value="SLOT AL DAHAR">SLOT AL DAHAR</option>
+            <option value="DETAILS AL DAHAR">DETAILS AL DAHAR</option>
+            <option value="TIERRA YAS">TIERRA YAS</option>
+            <option value="TIERRA JIMI">TIERRA JIMI</option>
+          </select>
+        </div>
+        <div>
+          <label for="branchPassword" class="block text-sm font-semibold text-espresso mb-1">Password</label>
+          <input type="password" id="branchPassword" required placeholder="Enter branch password" class="w-full px-3.5 py-2.5 rounded-xl border border-[#e0d5c8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-terracotta" />
+        </div>
+        <div class="hidden text-red-700 text-xs font-semibold bg-red-50 border border-red-200 rounded-lg px-3 py-2" id="loginError">Incorrect password. Please try again.</div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition shadow-md">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="bg-gradient-to-r from-[#231710] via-[#3d2618] to-[#5a321e] text-white border-b-4 border-amber-500 px-4 sm:px-6 py-5 sm:py-7 shadow-lg">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-0.5">☕ Barista Recipe &amp; SOP Guide</span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Tierra Specialty Cafe</h1>
+        <div class="hidden inline-block bg-amber-400/20 text-amber-200 text-xs font-bold px-3 py-1 rounded-full mt-2 border border-amber-300/30" id="activeBranchBadge"></div>
+      </div>
+      <div class="no-print flex flex-wrap gap-2">
+        <button id="addRecipeBtn" class="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-semibold transition shadow">+ Add Recipe</button>
+        <button id="exportBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold transition">Export JSON</button>
+        <button id="importBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold transition">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden" />
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold transition">Print / PDF</button>
+        <button id="logoutBtn" class="px-3.5 py-2 rounded-xl bg-red-600/80 hover:bg-red-600 text-white text-xs sm:text-sm font-semibold transition">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-16">
+    <div class="no-print flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div class="w-full md:max-w-sm">
+        <input type="text" id="searchInput" placeholder="Search recipes, ingredients, or notes..." class="w-full px-4 py-2.5 rounded-xl border border-[#e0d5c8] bg-white text-sm text-espresso shadow-sm focus:outline-none focus:ring-2 focus:ring-terracotta" />
+      </div>
+      <div class="flex flex-wrap gap-2" id="categoryBar"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="recipeGrid"></div>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-backdrop fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-40" id="modalBackdrop">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <h2 id="modalTitle" class="text-xl font-bold text-espresso mb-4">Add New Recipe</h2>
+      <form id="recipeForm" class="space-y-3">
+        <input type="hidden" id="recipeId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="name" class="block text-xs font-semibold text-espresso mb-1">Recipe Name *</label>
+            <input type="text" id="name" required placeholder="e.g. Iced Spanish Latte" class="w-full px-3 py-2 rounded-lg border border-[#e0d5c8] text-sm" />
+          </div>
+          <div>
+            <label for="category" class="block text-xs font-semibold text-espresso mb-1">Category *</label>
+            <select id="category" required class="w-full px-3 py-2 rounded-lg border border-[#e0d5c8] text-sm bg-white">
+              <option value="Hot Drinks">Hot Drinks</option>
+              <option value="Cold Drinks">Cold Drinks</option>
+              <option value="Brewed Coffee (V60)">Brewed Coffee (V60)</option>
+              <option value="Batch & Prep">Batch &amp; Prep</option>
+            </select>
+          </div>
+          <div>
+            <label for="yieldSize" class="block text-xs font-semibold text-espresso mb-1">Serving / Yield</label>
+            <input type="text" id="yieldSize" placeholder="e.g. 12 oz (355 ml)" class="w-full px-3 py-2 rounded-lg border border-[#e0d5c8] text-sm" />
+          </div>
+          <div>
+            <label for="prepTime" class="block text-xs font-semibold text-espresso mb-1">Prep Time / Temp</label>
+            <input type="text" id="prepTime" placeholder="e.g. 2 mins • Iced" class="w-full px-3 py-2 rounded-lg border border-[#e0d5c8] text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="ingredients" class="block text-xs font-semibold text-espresso mb-1">Ingredients (one per line) *</label>
+            <textarea id="ingredients" required rows="3" placeholder="Double espresso (36g)&#10;Condensed milk (25g)" class="w-full px-3 py-2 rounded-lg border border-[#e0d5c8] text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="steps" class="block text-xs font-semibold text-espresso mb-1">Method / Steps (one per line) *</label>
+            <textarea id="steps" required rows="3" placeholder="Add condensed milk to the bottom of the glass." class="w-full px-3 py-2 rounded-lg border border-[#e0d5c8] text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="notes" class="block text-xs font-semibold text-espresso mb-1">Barista Notes / Garnish</label>
+            <input type="text" id="notes" placeholder="e.g. Dust lightly with cinnamon." class="w-full px-3 py-2 rounded-lg border border-[#e0d5c8] text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl border border-[#e0d5c8] text-espresso text-sm font-semibold hover:bg-latte">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold">Save Recipe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tierra_cafe_recipes_v2";
+
+    const DEFAULT_RECIPES = [
+      // === BATCH & PREP ===
+      {
+        id: "b1",
+        name: "Green Tea (Batch)",
+        category: "Batch & Prep",
+        yieldSize: "500 ml",
+        prepTime: "10 mins steep • Shelf life: 3 Days",
+        ingredients: ["Green Tea Bags - 4 pcs", "Hot Water - 500 ml"],
+        steps: [
+          "Add 4 green tea bags to 500 ml of hot water.",
+          "Allow to steep for 10 minutes.",
+          "Remove the tea bags.",
+          "Allow the prepared tea to cool before storage."
+        ],
+        notes: "Store in a clean, covered container."
+      },
+      {
+        id: "b2",
+        name: "Matcha Mixture (Ratio 1:10)",
+        category: "Batch & Prep",
+        yieldSize: "300 ml",
+        prepTime: "Shelf life: 3 Days",
+        ingredients: ["Matcha Powder - 30 g", "Water - 300 ml"],
+        steps: [
+          "Measure the matcha powder and water according to the 1:10 ratio.",
+          "Mix thoroughly until smooth and evenly combined.",
+          "Store in an appropriate clean, covered container."
+        ],
+        notes: ""
+      },
+      {
+        id: "b3",
+        name: "Hibiscus Tea (Ratio 1:16.7:2.1)",
+        category: "Batch & Prep",
+        yieldSize: "2,000 ml",
+        prepTime: "2 hours steep • Shelf life: 14 Days",
+        ingredients: ["Dried Hibiscus Leaves - 120 g", "Hot Water - 2,000 ml", "Sugar Syrup - 250 ml"],
+        steps: [
+          "Add 120 g of dried hibiscus leaves to 2,000 ml of hot water.",
+          "Allow to steep for 2 hours.",
+          "Strain the mixture to remove the dried leaves.",
+          "Allow to cool before storage."
+        ],
+        notes: ""
+      },
+      {
+        id: "b4",
+        name: "'With' Cream (Ratio 1:6:1.5)",
+        category: "Batch & Prep",
+        yieldSize: "~2,120 ml",
+        prepTime: "Shelf life: 3 Days",
+        ingredients: ["Shani Whipping Cream - 250 g", "Fresh Milk - 1,500 ml", "Condensed Milk - 370 g"],
+        steps: [
+          "Measure all ingredients accurately.",
+          "Combine the fresh milk, Shani whipping cream, and condensed milk.",
+          "Mix thoroughly until all ingredients are evenly combined.",
+          "Transfer into a clean, suitable storage container."
+        ],
+        notes: ""
+      },
+      {
+        id: "b5",
+        name: "Abhiya Milk",
+        category: "Batch & Prep",
+        yieldSize: "900 ml",
+        prepTime: "Shelf life: 3 Days",
+        ingredients: ["Fresh Milk - 900 ml", "Saffron - 0.5 g", "Cardamom - 2 pcs"],
+        steps: [
+          "Measure all ingredients accurately.",
+          "Combine the fresh milk, saffron, and cardamom.",
+          "Blend thoroughly until evenly combined and strain.",
+          "Transfer into a clean, suitable storage container."
+        ],
+        notes: ""
+      },
+      {
+        id: "b6",
+        name: "Spanish Premix (Ratio 1:2.8)",
+        category: "Batch & Prep",
+        yieldSize: "~3,800 ml",
+        prepTime: "Shelf life: 3 Days",
+        ingredients: ["Condensed Milk - 1,000 g", "Full-fat Milk - 2,800 ml"],
+        steps: [
+          "Measure both ingredients accurately.",
+          "Combine the fresh milk and condensed milk.",
+          "Mix thoroughly until smooth and evenly combined.",
+          "Transfer into a clean, suitable storage container."
+        ],
+        notes: ""
+      },
+      {
+        id: "b7",
+        name: "Dirty Espresso Cream (Ratio 1:2)",
+        category: "Batch & Prep",
+        yieldSize: "450 g",
+        prepTime: "Shelf life: 3 Days",
+        ingredients: ["Spanish Milk - 150 g", "Dirty Cream - 300 g"],
+        steps: [
+          "Measure the dirty cream and Spanish milk.",
+          "Combine both ingredients.",
+          "Mix thoroughly until a smooth and consistent texture is achieved.",
+          "Transfer into a clean, suitable storage container."
+        ],
+        notes: ""
+      },
+      {
+        id: "b8",
+        name: "Cold Brew Batch",
+        category: "Batch & Prep",
+        yieldSize: "2,000 ml (Ratio 1:10)",
+        prepTime: "16 hours steep • Shelf life: 14 Days",
+        ingredients: [
+          "Shakiso Beans - 20 g",
+          "Hambela Beans - 80 g",
+          "Smoky Beans - 100 g",
+          "Hot Water (90°C) - 600 ml (Bloom 1:3)",
+          "Room Temperature Water - 1,400 ml"
+        ],
+        steps: [
+          "Combine the three coffee blends according to the specified measurements (Ratio 1:4:5).",
+          "Grind the coffee using setting 9.5 (Mahlkonig EK43S).",
+          "Add 600 g of hot water to the coffee and let it bloom for 5 minutes.",
+          "Add 1,400 g of room-temperature water.",
+          "Ensure the coffee is properly saturated.",
+          "Allow the mixture to steep for 16 hours.",
+          "Filter the coffee after the steeping period."
+        ],
+        notes: "Grind Size: 9.5 (Mahlkonig EK43S) • Coffee-to-water ratio: 1:10."
+      },
+
+      // === HOT DRINKS ===
+      {
+        id: "h1",
+        name: "Espresso",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup (Single / Double)",
+        prepTime: "As per calibration",
+        ingredients: ["Calibrated Espresso - As per calibration"],
+        steps: [
+          "Grind the coffee according to the calibrated espresso setting.",
+          "Dose and tamp the coffee evenly.",
+          "Extract the espresso according to the calibrated recipe.",
+          "Serve immediately in an espresso cup.",
+          "Serve with the required condiments."
+        ],
+        notes: "For a single espresso, extract the calibrated double espresso and use only 20 ml to maintain consistency."
+      },
+      {
+        id: "h2",
+        name: "Cortado",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup",
+        prepTime: "Regular: 55-60°C • Extra Hot: ~65°C",
+        ingredients: [
+          "Fresh Milk - Small milk pitcher (120-150 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the fresh milk to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Foam Thickness: 2-3 mm."
+      },
+      {
+        id: "h3",
+        name: "Spanish Cortado",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup",
+        prepTime: "Regular: 55-60°C • Extra Hot: ~65°C",
+        ingredients: [
+          "Spanish Milk - Small milk pitcher (120-150 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the Spanish milk to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Foam Thickness: 2-3 mm. Extra Sweet: +5 g condensed milk to espresso. Less Sweet: half full-fat milk & half Spanish milk."
+      },
+      {
+        id: "h4",
+        name: "Piccolo",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup",
+        prepTime: "Regular: 55-60°C • Extra Hot: ~65°C",
+        ingredients: [
+          "Fresh Milk - Small milk pitcher (120-150 ml capacity)",
+          "Ristretto - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated ristretto directly into the serving cup.",
+          "Steam the fresh milk to the required temperature.",
+          "Finish by pouring the steamed milk into the ristretto.",
+          "Serve immediately."
+        ],
+        notes: "Foam Thickness: 2-3 mm."
+      },
+      {
+        id: "h5",
+        name: "Spanish Piccolo",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup",
+        prepTime: "Regular: 55-60°C • Extra Hot: ~65°C",
+        ingredients: [
+          "Spanish Milk - Small milk pitcher (120-150 ml capacity)",
+          "Ristretto - As per calibration"
+        ],
+        steps: [
+          "Extract the ristretto directly into the serving cup.",
+          "Steam the Spanish milk to the required temperature.",
+          "Finish by pouring the steamed milk into the ristretto.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Foam Thickness: 2-3 mm. Extra Sweet: +5 g condensed milk to ristretto. Less Sweet: half full-fat milk & half Spanish milk."
+      },
+      {
+        id: "h6",
+        name: "Flat White",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup (Temp until 6 oz available)",
+        prepTime: "Regular: 55-60°C • Extra Hot: ~65°C",
+        ingredients: [
+          "Full-Fat Milk - Small milk pitcher (120-150 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the full-fat milk to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Fill up to 2 cm below the rim of the 8 oz cup.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Foam Thickness: 2-3 mm. Maintain a smooth, velvety microfoam texture."
+      },
+      {
+        id: "h7",
+        name: "Cafe Latte - Hot",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup",
+        prepTime: "Regular: 60°C • Extra Hot: ~70°C",
+        ingredients: [
+          "Full-Fat Milk - Medium milk pitcher (~200 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the full-fat milk to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Fill the cup up to 5 mm below the rim to prevent spillage.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Foam Thickness: 2-3 mm. Maintain a smooth, silky milk texture."
+      },
+      {
+        id: "h8",
+        name: "Cappuccino",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup",
+        prepTime: "Regular: 60°C • Extra Hot: ~70°C",
+        ingredients: [
+          "Full-Fat Milk - Medium milk pitcher (~200 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the full-fat milk to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Fill the cup up to 5 mm below the rim to prevent spillage.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Foam Thickness: 4-5 mm. Maintain a smooth, silky milk texture."
+      },
+      {
+        id: "h9",
+        name: "Spanish Latte - Hot",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup",
+        prepTime: "Regular: 60°C • Extra Hot: ~70°C",
+        ingredients: [
+          "Spanish Milk - Medium milk pitcher (~200 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the Spanish milk to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Fill the cup up to 5 mm below the rim to prevent spillage.",
+          "Serve immediately."
+        ],
+        notes: "Foam Thickness: 2-3 mm. Extra Sweet: +10 g condensed milk. Less Sweet: 1/4 full-fat & 3/4 Spanish milk."
+      },
+      {
+        id: "h10",
+        name: "Americano - Hot",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup",
+        prepTime: "Water: ~90°C (Extra Hot: >96°C)",
+        ingredients: [
+          "Hot Water - Approximately 90°C",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Top up with hot water to 1 cm below the rim.",
+          "Serve immediately."
+        ],
+        notes: "For visible crema, pour espresso last. For strong Americano, fill only up to 2 cm below the rim."
+      },
+      {
+        id: "h11",
+        name: "Macchiato - Single",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Calibrated Espresso - 20 ml (measure from extracted double espresso)",
+          "Milk Foam - 3-5 scoops"
+        ],
+        steps: [
+          "Extract the calibrated double espresso.",
+          "Measure and pour 20 ml of espresso into the 4 oz serving cup.",
+          "Prepare the milk foam.",
+          "Add 3 scoops of milk foam directly into the middle of the espresso.",
+          "Ensure a golden espresso ring remains visible around the foam.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Ensure foam is smooth and thick enough to hold its shape."
+      },
+      {
+        id: "h12",
+        name: "Macchiato - Double",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Calibrated Espresso - As per calibration",
+          "Milk Foam - 3-5 scoops"
+        ],
+        steps: [
+          "Extract the calibrated double espresso directly into the 4 oz serving cup.",
+          "Prepare the milk foam.",
+          "Add 3 scoops of milk foam directly into the middle of the espresso.",
+          "Ensure a golden espresso ring remains visible around the foam.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Ensure foam is smooth and thick enough to hold its shape."
+      },
+      {
+        id: "h13",
+        name: "Flat White - Abhiya",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup (Temp until 6 oz available)",
+        prepTime: "Regular: 55-60°C • Extra Hot: ~65°C",
+        ingredients: [
+          "Abhiya Premix - Small milk pitcher (120-150 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the Abhiya Premix to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Fill up to 2 cm below the rim of the 8 oz cup.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: ""
+      },
+      {
+        id: "h14",
+        name: "Cortado - Abhiya",
+        category: "Hot Drinks",
+        yieldSize: "4 oz Cup",
+        prepTime: "Regular: 55-60°C • Extra Hot: ~65°C",
+        ingredients: [
+          "Abhiya Premix - Small milk pitcher (120-150 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the Abhiya Premix to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: ""
+      },
+      {
+        id: "h15",
+        name: "Hot Chocolate",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup",
+        prepTime: "Temp: ~70°C (Children: ~50°C)",
+        ingredients: [
+          "Cocoa Powder - 30 g",
+          "'With' Cream - 70 ml",
+          "Fresh Milk - 70 ml"
+        ],
+        steps: [
+          "Add all ingredients to the steaming pitcher.",
+          "Steam until fully combined and smooth.",
+          "Pour into the serving cup.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Add whipped cream only if requested (3-4 rounds from rim to middle in a pyramid shape). Finish with light chocolate powder dusting."
+      },
+      {
+        id: "h16",
+        name: "Matcha Latte - Hot",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup",
+        prepTime: "Regular: 60°C • Extra Hot: ~70°C",
+        ingredients: ["'With' Cream - 170 ml", "Matcha Mix - 40 ml"],
+        steps: [
+          "Add 40 ml of matcha mix into the serving cup.",
+          "Steam 170 ml of 'With' cream to the required temperature.",
+          "Pour the steamed milk into the cup.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "If customer requests extra sweetness, use Spanish milk instead of regular milk."
+      },
+      {
+        id: "h17",
+        name: "Cascara Tea - Hot",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup",
+        prepTime: "5 mins steep • 95°C",
+        ingredients: [
+          "Dried Cascara Leaves - 30 g",
+          "Hot Water - 200 ml",
+          "Brown Sugar - 15 g"
+        ],
+        steps: [
+          "Add the dried cascara leaves, hot water, and brown sugar into a suitable brewing container.",
+          "Allow the mixture to steep for 5 minutes.",
+          "Strain the tea to remove the cascara leaves.",
+          "Pour into the serving cup.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Strictly maintain 5 minutes steeping time and ensure brown sugar is fully dissolved."
+      },
+      {
+        id: "h18",
+        name: "Spanish Bold - Hot",
+        category: "Hot Drinks",
+        yieldSize: "8 oz Cup (Temp until 6 oz available)",
+        prepTime: "Regular: 60°C • Extra Hot: ~70°C",
+        ingredients: [
+          "Spanish Premix - Small milk pitcher (120-150 ml capacity)",
+          "Calibrated Espresso - As per calibration"
+        ],
+        steps: [
+          "Extract the calibrated espresso directly into the serving cup.",
+          "Steam the Spanish Premix to the required temperature.",
+          "Finish by pouring the steamed milk into the espresso.",
+          "Fill up to 2 cm below the rim of the 8 oz cup.",
+          "Serve with the required condiments."
+        ],
+        notes: "Foam Thickness: 2-3 mm. Extra Sweet: +10 g condensed milk. Less Sweet: 1/4 full-fat & 3/4 Spanish milk."
+      },
+
+      // === COLD DRINKS ===
+      {
+        id: "c1",
+        name: "Cafe Latte - Iced",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Chilled milk ~5°C",
+        ingredients: [
+          "Fresh Milk - 170 ml",
+          "Calibrated Espresso - As per calibration",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add 7 ice cubes to the serving cup.",
+          "Pour in 170 ml of fresh milk.",
+          "Extract the calibrated espresso and pour it over the milk.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Do not add the espresso before you add the milk."
+      },
+      {
+        id: "c2",
+        name: "Spanish Latte - Iced",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Chilled milk ~5°C",
+        ingredients: [
+          "Spanish Milk - 170 ml",
+          "Calibrated Espresso - As per calibration",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add 7 ice cubes to the serving cup.",
+          "Pour in 170 ml of Spanish milk.",
+          "Extract the calibrated espresso and pour it over the milk.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Do not add the espresso before you add the milk."
+      },
+      {
+        id: "c3",
+        name: "Americano - Iced",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Calibrated Espresso (as per calibration)",
+          "Ice Cubes - 7 pcs",
+          "Cold Water - Fill up to 1 cm below the rim"
+        ],
+        steps: [
+          "Add 7 ice cubes to the serving cup.",
+          "Extract the calibrated espresso into the cup.",
+          "Top up with cold water to 1 cm below the rim.",
+          "Serve immediately."
+        ],
+        notes: "For visible crema, pour espresso last. For strong Americano, fill only up to 2 cm below the rim."
+      },
+      {
+        id: "c4",
+        name: "Iced Chocolate",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Chilled milk ~5°C",
+        ingredients: [
+          "Hot Chocolate Powder - 40 g",
+          "Hot Water - 40 ml",
+          "Fresh Milk - 70 ml",
+          "'With' Cream - 70 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Separately mix the hot chocolate powder with 40 ml of hot water until fully dissolved.",
+          "Add 'With' Cream, Fresh Milk, and Hot Chocolate Mixture into a serving cup.",
+          "Mix well until all ingredients are properly combined.",
+          "Add 7 ice cubes to the serving cup.",
+          "Serve with the required condiments."
+        ],
+        notes: "Use chilled milk at approximately 5°C."
+      },
+      {
+        id: "c5",
+        name: "Matcha - Iced",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Ice Cubes - 7 pcs",
+          "'With' Milk - 170 ml",
+          "Matcha Mix - 40 ml"
+        ],
+        steps: [
+          "Add 7 ice cubes to the serving cup.",
+          "Pour in 170 ml of 'With' milk.",
+          "Finish by pouring 40 ml of matcha mix over the milk.",
+          "Serve immediately."
+        ],
+        notes: "Use Spanish milk instead of regular milk only when customer requests a sweet version. Maintain a visible finishing layer."
+      },
+      {
+        id: "c6",
+        name: "Tierra Matcha",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Cerelac Cream - 40 ml",
+          "'With' Cream - 60 ml",
+          "Fresh Milk - 60 ml",
+          "Matcha Mix - 40 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add 7 ice cubes into the serving cup.",
+          "Slowly add 40 ml of Cerelac cream along the inner wall of the cup for a decorative effect.",
+          "In a separate mixing container, combine 60 ml With Cream, 60 ml fresh milk, and 40 ml matcha mix.",
+          "Mix thoroughly until evenly combined.",
+          "Slowly pour the prepared matcha mixture over the ice.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Pour matcha mixture gently to maintain the Cerelac cream design on the cup walls."
+      },
+      {
+        id: "c7",
+        name: "Raspberry Matcha",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Raspberry Puree - 40 ml",
+          "'With' Milk - 60 ml",
+          "Fresh Milk - 60 ml",
+          "Matcha Mix - 40 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add 7 ice cubes into the serving cup.",
+          "Slowly add 40 ml of raspberry cream along the inner wall of the cup for a decorative effect.",
+          "In a separate mixing container, combine 60 ml With Cream, 60 ml fresh milk, and 40 ml matcha mix.",
+          "Mix thoroughly until evenly combined.",
+          "Slowly pour the prepared matcha mixture over the ice.",
+          "Serve immediately with the required condiments."
+        ],
+        notes: "Pour matcha mixture gently to maintain the raspberry cream design."
+      },
+      {
+        id: "c8",
+        name: "Salted Vanilla Matcha",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "'With' Cream - 130 ml",
+          "Matcha Mix - 40 ml",
+          "Salted Cream - 40 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add With Cream and matcha mix directly into the serving cup.",
+          "Stir well until both ingredients are thoroughly combined.",
+          "Add 7 ice cubes.",
+          "Finish by gently pouring 40 ml of salted cream over the top to create a layered finish.",
+          "Serve immediately with required condiments."
+        ],
+        notes: "Pour salted cream carefully to maintain a distinct top layer."
+      },
+      {
+        id: "c9",
+        name: "Coconut Matcha",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Sugar Syrup - 50 ml",
+          "Coconut Water - 120 ml",
+          "Matcha Mix - 40 ml",
+          "Shami Whipping Cream - 50 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add 50 ml of sugar syrup and 120 ml of coconut water directly into the serving cup.",
+          "Stir well until the sugar syrup is fully incorporated.",
+          "Add 7 ice cubes to the cup.",
+          "In a separate shaker, combine 40 ml of matcha mix and 50 ml of Shami whipping cream.",
+          "Froth the mixture thoroughly using a handheld frother until smooth.",
+          "Slowly pour the matcha and cream mixture over the coconut water base for a layered appearance.",
+          "Serve immediately with required condiments."
+        ],
+        notes: "Pour topping slowly to maintain layered presentation."
+      },
+      {
+        id: "c10",
+        name: "Peach Iced Tea",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Peach Syrup - 50 ml",
+          "Lemon Juice - 10 ml",
+          "Green Tea - 120 ml",
+          "Ice Cubes - 7 pcs",
+          "Garnish: Lemon Slice - 1 pc"
+        ],
+        steps: [
+          "Add peach syrup, lemon juice, and green tea into a shaker.",
+          "Add 3-4 ice cubes and shake well until thoroughly combined and chilled.",
+          "Add the remaining 3-4 ice cubes to the serving cup.",
+          "Pour the prepared mixture over the ice.",
+          "Garnish with 1 lemon slice and serve immediately."
+        ],
+        notes: "Shake well to achieve a consistent flavour throughout the drink."
+      },
+      {
+        id: "c11",
+        name: "Passion Fruit Mojito",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Passion Fruit Syrup - 40 ml",
+          "Fresh Passion Fruit - 25 g",
+          "Fresh Mint Leaves - 3 leaves",
+          "Soda Water - 170 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add passion fruit syrup and fresh passion fruit to a serving cup.",
+          "Muddle thoroughly to release the passion fruit pulp and flavor.",
+          "Add 3 fresh mint leaves and gently muddle without crushing the leaves too much.",
+          "Add 7 ice cubes.",
+          "Top up with 170 ml of soda water and serve immediately."
+        ],
+        notes: "Avoid over-muddling mint leaves (creates bitterness). Add soda water last."
+      },
+      {
+        id: "c12",
+        name: "Strawberry Mojito",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Strawberry Syrup - 40 ml",
+          "Fresh Strawberry - 25 g",
+          "Fresh Mint Leaves - 3 leaves",
+          "Soda Water - 170 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add strawberry syrup and fresh strawberries to a serving cup.",
+          "Muddle thoroughly to release the strawberry pulp and flavor.",
+          "Add 3 fresh mint leaves and gently muddle without crushing the leaves too much.",
+          "Add 7 ice cubes.",
+          "Top up with 170 ml of soda water and serve immediately."
+        ],
+        notes: "Avoid over-muddling mint leaves. Add soda water last to preserve carbonation."
+      },
+      {
+        id: "c13",
+        name: "Blueberry Mojito",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Blueberry Syrup - 40 ml",
+          "Fresh Blueberries - 5-7 pcs",
+          "Fresh Mint Leaves - 3 leaves",
+          "Soda Water - 170 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add blueberry syrup and blueberries to a serving cup.",
+          "Muddle thoroughly to release the blueberries' pulp and flavor.",
+          "Add 3 fresh mint leaves and gently muddle without crushing the leaves too much.",
+          "Add 7 ice cubes.",
+          "Top up with 170 ml of soda water and serve immediately."
+        ],
+        notes: "Avoid over-muddling mint leaves. Add soda water last."
+      },
+      {
+        id: "c14",
+        name: "Cascara Tea - Cold",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "5 mins steep • 95°C",
+        ingredients: [
+          "Dried Cascara Leaves - 30 g",
+          "Hot Water - 100 ml",
+          "Brown Sugar - 15 g",
+          "Lemon Juice - 15 ml",
+          "Ginger Ale - 100 ml",
+          "Ice Cubes - 7 pcs"
+        ],
+        steps: [
+          "Add 30 g dried cascara leaves, 100 ml hot water, and 15 g brown sugar into a brewing container.",
+          "Steep for 5 minutes, strain thoroughly, and allow to cool.",
+          "Add 7 ice cubes to the serving cup.",
+          "Pour in 100 ml ginger ale and 15 ml lemon juice.",
+          "Finish by pouring the prepared cascara mixture into the serving cup.",
+          "Stir gently until combined and serve immediately."
+        ],
+        notes: "Maintain 5 minutes steeping time and ensure brown sugar is fully dissolved."
+      },
+      {
+        id: "c15",
+        name: "Lavender Moon",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Blueberry Syrup - 40 ml",
+          "Green Tea - 120 ml",
+          "Lemon Juice - 15 ml",
+          "Lavender Syrup - 15 ml",
+          "Ice Cubes - 7 pcs",
+          "Garnish: Mint Leaves"
+        ],
+        steps: [
+          "Add blueberry syrup, green tea, lemon juice, lavender syrup, and 3-4 ice cubes into the shaker.",
+          "Shake well until properly combined and chilled.",
+          "Add the remaining 3-4 ice cubes into the serving cup.",
+          "Pour the mixture into the cup and serve with required condiments."
+        ],
+        notes: "For dine-in orders, garnish with fresh mint leaves."
+      },
+      {
+        id: "c16",
+        name: "Bubbles Berry Bliss",
+        category: "Cold Drinks",
+        yieldSize: "12 oz Cup",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Strawberry Syrup - 40 ml",
+          "Green Tea - 120 ml",
+          "Lemon Juice - 15 ml",
+          "Bubblegum Syrup - 15 ml",
+          "Ice Cubes - 7 pcs",
+          "Garnish: Dried Orange Slice - 1 pc"
+        ],
+        steps: [
+          "Add strawberry syrup, green tea, lemon juice, bubblegum syrup, and 3-4 ice cubes into the shaker.",
+          "Shake well until properly combined and chilled.",
+          "Add the remaining 3-4 ice cubes into the serving cup.",
+          "Pour the mixture into the cup and serve with required condiments."
+        ],
+        notes: "For dine-in orders, garnish with one slice of dried orange."
+      },
+      {
+        id: "c17",
+        name: "Dirty Espresso",
+        category: "Cold Drinks",
+        yieldSize: "6 oz PET Cup (inside 8 oz paper cup)",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Spanish Milk - 40 ml",
+          "Full Fat Milk - 40 ml",
+          "Calibrated Espresso - 30 ml",
+          "Ice Cubes - 3 pcs",
+          "Mactop - 40 ml",
+          "Vanilla Syrup - 10 ml"
+        ],
+        steps: [
+          "Place 3 ice cubes into the 6 oz PET cup.",
+          "Add 40 ml Spanish milk & 40 ml full-fat milk.",
+          "Pour 30 ml only, using calibrated espresso, over the milk.",
+          "In a separate shaker, combine 40 ml Mactop and 10 ml vanilla syrup, and froth with a handheld frother until smooth and slightly thickened.",
+          "Slowly pour the frothed cream mixture over the espresso for a layered finish.",
+          "Place the 6 oz PET cup inside an 8 oz paper cup and serve."
+        ],
+        notes: "Pour cream mixture gently to maintain the layered appearance."
+      },
+      {
+        id: "c18",
+        name: "Dirty Espresso Milano",
+        category: "Cold Drinks",
+        yieldSize: "6 oz PET Cup (inside 8 oz paper cup)",
+        prepTime: "Immediate serve",
+        ingredients: [
+          "Spanish Milk - 40 ml",
+          "Full-Fat Milk - 40 ml",
+          "Calibrated Espresso - 30 ml",
+          "Chocolate Powder - 3 g",
+          "Ice Cubes - 3 pcs",
+          "Mactop - 40 ml",
+          "Vanilla Syrup - 10 ml"
+        ],
+        steps: [
+          "Place 3 ice cubes into the 6 oz PET cup.",
+          "Add 40 ml Spanish milk & 40 ml Full-Fat milk.",
+          "Pour 30 ml only, using calibrated espresso, over the milk, then add 3 g chocolate powder.",
+          "In a separate shaker, combine 40 ml Mactop and 10 ml vanilla syrup, and froth with a handheld frother until smooth and slightly thickened.",
+          "Slowly pour the frothed cream mixture over the espresso.",
+          "Place the 6 oz PET cup inside an 8 oz paper cup and serve."
+        ],
+        notes: "Pour cream mixture gently to maintain the layered appearance."
+      },
+
+      // === BREWED COFFEE (V60) ===
+      {
+        id: "v1",
+        name: "V60 - Hot",
+        category: "Brewed Coffee (V60)",
+        yieldSize: "8 oz (252-270 g water)",
+        prepTime: "2:40 - 3:00 mins • 92°C",
+        ingredients: [
+          "Coffee Dose - 18 g",
+          "Water (92°C) - 252-270 g (Ratio 1:14 - 1:15)"
+        ],
+        steps: [
+          "1st Pour (Blooming): Start timer, pour 36-48 g water (1:2 to 1:3), bloom for 30-35 seconds.",
+          "2nd Pour (at 0:30-0:35): Increase total water weight to 100 g. Allow to drain.",
+          "3rd Pour (at 1:20): Increase total water weight to 180 g. Allow to drain.",
+          "4th Pour (at 2:00): Increase total water weight to 252-270 g.",
+          "Final Extraction: Target 2:40-3:00 minutes. Serve immediately."
+        ],
+        notes: "Use a center-to-outer spiral pouring motion with a calibrated scale and timer."
+      },
+      {
+        id: "v2",
+        name: "V60 - Cold (12 oz)",
+        category: "Brewed Coffee (V60)",
+        yieldSize: "12 oz",
+        prepTime: "2:20 - 2:30 mins • 92°C",
+        ingredients: [
+          "Coffee Dose - 24 g",
+          "Ice Cubes - 160 g",
+          "Water (92°C) - 200 g (For Infused: 180 g)"
+        ],
+        steps: [
+          "1st Pour (Blooming): Place 50-60 g ice cubes into server, add 24 g coffee, start timer, bloom for 30-35 seconds.",
+          "2nd Pour (at 0:30-0:35): Pour water until cumulative weight reaches 150 g (For Infused: 130 g).",
+          "3rd Pour (at 1:20-1:25): Pour remaining water until 200 g (For Infused: 180 g). Swirl dripper 3 times and drain.",
+          "Final Preparation: Finish within 2:20-2:30 mins. Add remaining ice cubes to server, swirl until very cold, and serve."
+        ],
+        notes: "Ratio 1:14 - 1:15. Always use a calibrated scale and timer."
+      },
+      {
+        id: "v3",
+        name: "V60 - Cold (8 oz)",
+        category: "Brewed Coffee (V60)",
+        yieldSize: "8 oz",
+        prepTime: "2:10 - 2:20 mins • 92°C",
+        ingredients: [
+          "Coffee Dose - 20 g",
+          "Ice Cubes - 120 g (For Infused: 140 g)",
+          "Water (92°C) - 180 g (For Infused: 160 g)"
+        ],
+        steps: [
+          "1st Pour (Blooming): Place 40-50 g ice cubes into server, add 20 g coffee, start timer, bloom for 30-35 seconds.",
+          "2nd Pour (at 0:30-0:35): Pour water until cumulative weight reaches 120 g (For Infused: 110 g).",
+          "3rd Pour (at 1:15-1:20): Pour remaining water until 180 g (For Infused: 160 g). Swirl dripper 3 times and drain.",
+          "Final Preparation: Finish within 2:10-2:20 mins. Add remaining ice cubes to server, swirl until very cold, and serve."
+        ],
+        notes: "Ratio 1:15. Always use a calibrated scale and timer."
+      }
+    ];
+
+    let recipes = loadRecipes();
+    let activeCategory = "All";
+    let searchQuery = "";
+
+    function loadRecipes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_RECIPES];
+    }
+
+    function saveRecipes() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+    }
+
+    function getCategories() {
+      const cats = new Set(["All"]);
+      recipes.forEach(r => cats.add(r.category));
+      return Array.from(cats);
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = "";
+      getCategories().forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "cat-pill" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          const BRANCH_PASSWORDS = {
+      "OWNER": "owner2026",
+      "SLOT SHAHAMMA": "1234",
+      "SLOT AL DAHAR": "1235",
+      "DETAILS AL DAHAR": "1236",
+      "TIERRA YAS": "1237",
+      "TIERRA JIMI": "1238"
+    };
+
+    const SESSION_KEY = "tierra_logged_branch";
+    const loginScreen = document.getElementById("loginScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const activeBranchBadge = document.getElementById("activeBranchBadge");
+
+    function isOwner() {
+      return sessionStorage.getItem(SESSION_KEY) === "OWNER";
+    }
+
+    function updateAuthUI() {
+      const branch = sessionStorage.getItem(SESSION_KEY);
+      const addBtn = document.getElementById("addRecipeBtn");
+      const importBtn = document.getElementById("importBtn");
+
+      if (branch && BRANCH_PASSWORDS[branch]) {
+        loginScreen.classList.add("hidden");
+        activeBranchBadge.textContent = branch === "OWNER" ? "👑 OWNER MODE (Full Edit)" : "Branch: " + branch + " (View Only)";
+        activeBranchBadge.style.display = "inline-block";
+        addBtn.style.display = isOwner() ? "inline-block" : "none";
+        importBtn.style.display = isOwner() ? "inline-block" : "none";
+        render();
+      } else {
+        loginScreen.classList.remove("hidden");
+        activeBranchBadge.style.display = "none";
+      }
+    }
+
+    function getNaturalVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = ["Natural", "Google US English", "Google UK English Female", "Samantha", "Jenny", "Aria", "Karen", "Daniel"];
+      for (const name of preferred) {
+        const match = voices.find(v => v.lang.startsWith("en") && v.name.includes(name));
+        if (match) return match;
+      }
+      return voices.find(v => v.lang.startsWith("en")) || null;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => getNaturalVoice();
+    }
+
+    function playWelcomeAudio() {
+      // Soft warm chime using Web Audio API
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.12);
+            osc.stop(ctx.currentTime + idx * 0.12 + 0.5);
+          });
+        }
+      } catch (e) {}
+
+      // Voice greeting: "Welcome to Tierra"
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Welcome to Tierra");
+        const voice = getNaturalVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.82;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    loginForm.onsubmit = (e) => {
+      e.preventDefault();
+      const branch = document.getElementById("branchSelect").value;
+      const pwd = document.getElementById("branchPassword").value.trim();
+      if (BRANCH_PASSWORDS[branch] && BRANCH_PASSWORDS[branch] === pwd) {
+        sessionStorage.setItem(SESSION_KEY, branch);
+        loginError.style.display = "none";
+        loginForm.reset();
+        updateAuthUI();
+        playWelcomeAudio();
+      } else {
+        loginError.style.display = "block";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      updateAuthUI();
+    };
+
+    updateAuthUI();
+
+    render();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderRecipes() {
+      const grid = document.getElementById("recipeGrid");
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = recipes.filter(r => {
+        const matchesCat = activeCategory === "All" || r.category === activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        const haystack = [
+          r.name,
+          r.category,
+          r.yieldSize,
+          r.prepTime,
+          r.notes,
+          ...(r.ingredients || []),
+          ...(r.steps || [])
+        ].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 px-5 bg-white rounded-2xl border border-dashed border-[#e0d5c8] text-muted">
+          <h3 class="text-lg font-bold text-espresso mb-1">No recipes found</h3>
+          <p class="text-sm">Try clearing your search or click <strong>+ Add Recipe</strong> to create one.</p>
+        </div>`;
+        return;
+      }
+
+      const CAT_THEMES = {
+        "Hot Drinks": {
+          grad: "from-[#3b2314] via-[#5c361e] to-[#7c4928]",
+          badge: "bg-[#f5ebe0] text-[#4a2c18] border-[#e2cbb5]",
+          icon: "☕"
+        },
+        "Cold Drinks": {
+          grad: "from-[#2c3e35] via-[#3d5649] to-[#4f6d5d]",
+          badge: "bg-[#e8f0ec] text-[#2c3e35] border-[#c8dcd2]",
+          icon: "🧊"
+        },
+        "Brewed Coffee (V60)": {
+          grad: "from-[#6b3e1b] via-[#8c5224] to-[#a8662e]",
+          badge: "bg-[#f7ece1] text-[#6b3e1b] border-[#e6ccb2]",
+          icon: "🫖"
+        },
+        "Batch & Prep": {
+          grad: "from-[#241914] via-[#3a2820] to-[#523a2f]",
+          badge: "bg-[#efe7e3] text-[#3a2820] border-[#d9c8bf]",
+          icon: "🫙"
+        }
+      };
+
+      grid.innerHTML = "";
+      filtered.forEach(r => {
+        const theme = CAT_THEMES[r.category] || CAT_THEMES["Hot Drinks"];
+        const card = document.createElement("article");
+        card.className = "card group";
+        card.onclick = () => card.classList.toggle("flipped");
+
+        const ingHtml = (r.ingredients || []).map(i => `<li class="text-sm px-3.5 py-2.5 bg-[#faf6f0] rounded-xl border-l-4 border-[#c25934] text-espresso font-medium shadow-sm">${escapeHtml(i)}</li>`).join("");
+        const stepsHtml = (r.steps || []).map(s => `<li class="flex items-start gap-3 text-sm leading-relaxed text-espresso bg-[#fdfaf6] p-3 rounded-xl border border-[#efe5d8]">${escapeHtml(s)}</li>`).join("");
+
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-front rounded-2xl border border-[#e6d8c8] shadow-md group-hover:shadow-xl group-hover:-translate-y-1 transition-all duration-300 bg-white flex flex-col overflow-hidden">
+              <div class="h-3 w-full bg-gradient-to-r ${theme.grad}"></div>
+              <div class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-white to-[#fdf8f3]">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${theme.grad} text-white text-2xl flex items-center justify-center shadow-md mb-4">
+                  ${theme.icon}
+                </div>
+                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold border ${theme.badge} mb-2.5">${escapeHtml(r.category)}</span>
+                <h3 class="font-display text-2xl font-bold text-espresso tracking-tight leading-snug">${escapeHtml(r.name)}</h3>
+                ${r.yieldSize ? `<p class="text-xs font-medium text-muted mt-2">${escapeHtml(r.yieldSize)}</p>` : ""}
+                <span class="mt-5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-latte text-[11px] font-bold uppercase tracking-wider text-roast">Tap to view recipe →</span>
+              </div>
+            </div>
+            <div class="card-back rounded-2xl border border-[#e0d5c8] shadow-2xl bg-white flex flex-col overflow-hidden">
+              <div class="bg-gradient-to-r ${theme.grad} text-white px-5 py-4">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider bg-black/20 px-2.5 py-0.5 rounded-full">${theme.icon} ${escapeHtml(r.category)}</span>
+                </div>
+                <h3 class="font-display text-xl font-bold leading-snug mb-2">${escapeHtml(r.name)}</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${r.yieldSize ? `<span class="bg-white/20 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-sm">🥤 ${escapeHtml(r.yieldSize)}</span>` : ""}
+                  ${r.prepTime ? `<span class="bg-white/20 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-sm">⏱️ ${escapeHtml(r.prepTime)}</span>` : ""}
+                </div>
+              </div>
+              <div class="p-5 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                <div class="md:col-span-5 space-y-4">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-terracotta-dark mb-2.5 flex items-center gap-1.5">🧂 Ingredients</p>
+                    <ul class="space-y-2">${ingHtml}</ul>
+                  </div>
+                  ${r.notes ? `<div class="text-sm text-roast bg-[#fdf3e7] border border-[#f0d6b8] border-l-4 border-l-terracotta px-4 py-3 rounded-xl leading-relaxed shadow-sm"><strong class="block text-xs uppercase tracking-wider text-terracotta-dark mb-1">💡 Barista Note</strong>${escapeHtml(r.notes)}</div>` : ""}
+                </div>
+                <div class="md:col-span-7">
+                  <div class="flex items-center justify-between mb-3" onclick="event.stopPropagation()">
+                    <p class="text-xs font-bold uppercase tracking-wider text-terracotta-dark">📋 Procedure</p>
+                    <div class="flex gap-1 bg-latte p-1 rounded-xl">
+                      <button type="button" class="proc-tab active px-3 py-1 rounded-lg text-xs font-bold bg-white text-terracotta-dark shadow-sm" onclick="switchProcTab(this, 'text', '${r.id}')">Text</button>
+                      <button type="button" class="proc-tab px-3 py-1 rounded-lg text-xs font-bold text-muted" onclick="switchProcTab(this, 'audio', '${r.id}')">🔊 Audio</button>
+                    </div>
+                  </div>
+                  <ol class="step-list space-y-2.5">${stepsHtml}</ol>
+                  <div class="audio-panel hidden flex-col gap-3 bg-[#faf6f0] border border-[#e0d5c8] rounded-2xl p-6 text-center" onclick="event.stopPropagation()">
+                    <div class="flex justify-center gap-3">
+                      <button type="button" class="btn-primary px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold shadow" onclick="playRecipeAudio('${r.id}', this)">▶ Play Procedure</button>
+                      <button type="button" class="btn-outline px-4 py-2 rounded-xl border border-[#e0d5c8] bg-white text-espresso text-sm font-semibold hover:bg-latte" onclick="stopRecipeAudio(this)">■ Stop</button>
+                    </div>
+                    <div class="audio-status text-sm text-muted min-h-[20px]">Click Play to listen to the procedure steps.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="no-print flex items-center justify-between px-4 py-2.5 bg-[#faf7f3] border-t border-[#e0d5c8]" onclick="event.stopPropagation()">
+                <button class="px-2.5 py-1 rounded-lg border border-[#e0d5c8] text-xs font-semibold text-espresso hover:bg-latte" onclick="this.closest('.card').classList.remove('flipped')">← Flip Back</button>
+                ${isOwner() ? `
+                <div class="flex gap-1.5">
+                  <button class="px-2.5 py-1 rounded-lg border border-[#e0d5c8] text-xs font-semibold text-espresso hover:bg-latte" onclick="editRecipe('${r.id}')">Edit</button>
+                  <button class="px-2.5 py-1 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold" onclick="deleteRecipe('${r.id}')">Delete</button>
+                </div>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      renderCategories();
+      renderRecipes();
+    }
+
+    // Modal handling
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const recipeForm = document.getElementById("recipeForm");
+
+    function openModal(recipe = null) {
+      document.getElementById("modalTitle").textContent = recipe ? "Edit Recipe" : "Add New Recipe";
+      document.getElementById("recipeId").value = recipe ? recipe.id : "";
+      document.getElementById("name").value = recipe ? recipe.name : "";
+      document.getElementById("category").value = recipe ? recipe.category : "Espresso & Coffee";
+      document.getElementById("yieldSize").value = recipe ? (recipe.yieldSize || "") : "";
+      document.getElementById("prepTime").value = recipe ? (recipe.prepTime || "") : "";
+      document.getElementById("ingredients").value = recipe ? (recipe.ingredients || []).join("\n") : "";
+      document.getElementById("steps").value = recipe ? (recipe.steps || []).join("\n") : "";
+      document.getElementById("notes").value = recipe ? (recipe.notes || "") : "";
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      recipeForm.reset();
+    }
+
+    document.getElementById("addRecipeBtn").onclick = () => openModal();
+    document.getElementById("cancelModalBtn").onclick = closeModal;
+    modalBackdrop.onclick = (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    };
+
+    recipeForm.onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById("recipeId").value;
+      const newRecipe = {
+        id: id || "r_" + Date.now(),
+        name: document.getElementById("name").value.trim(),
+        category: document.getElementById("category").value,
+        yieldSize: document.getElementById("yieldSize").value.trim(),
+        prepTime: document.getElementById("prepTime").value.trim(),
+        ingredients: document.getElementById("ingredients").value.split("\n").map(s => s.trim()).filter(Boolean),
+        steps: document.getElementById("steps").value.split("\n").map(s => s.trim()).filter(Boolean),
+        notes: document.getElementById("notes").value.trim()
+      };
+
+      if (id) {
+        recipes = recipes.map(r => r.id === id ? newRecipe : r);
+      } else {
+        recipes.unshift(newRecipe);
+      }
+
+      saveRecipes();
+      closeModal();
+      const BRANCH_PASSWORDS = {
+      "OWNER": "owner2026",
+      "SLOT SHAHAMMA": "1234",
+      "SLOT AL DAHAR": "1235",
+      "DETAILS AL DAHAR": "1236",
+      "TIERRA YAS": "1237",
+      "TIERRA JIMI": "1238"
+    };
+
+    const SESSION_KEY = "tierra_logged_branch";
+    const loginScreen = document.getElementById("loginScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const activeBranchBadge = document.getElementById("activeBranchBadge");
+
+    function isOwner() {
+      return sessionStorage.getItem(SESSION_KEY) === "OWNER";
+    }
+
+    function updateAuthUI() {
+      const branch = sessionStorage.getItem(SESSION_KEY);
+      const addBtn = document.getElementById("addRecipeBtn");
+      const importBtn = document.getElementById("importBtn");
+
+      if (branch && BRANCH_PASSWORDS[branch]) {
+        loginScreen.classList.add("hidden");
+        activeBranchBadge.textContent = branch === "OWNER" ? "👑 OWNER MODE (Full Edit)" : "Branch: " + branch + " (View Only)";
+        activeBranchBadge.style.display = "inline-block";
+        addBtn.style.display = isOwner() ? "inline-block" : "none";
+        importBtn.style.display = isOwner() ? "inline-block" : "none";
+        render();
+      } else {
+        loginScreen.classList.remove("hidden");
+        activeBranchBadge.style.display = "none";
+      }
+    }
+
+    function getNaturalVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = ["Natural", "Google US English", "Google UK English Female", "Samantha", "Jenny", "Aria", "Karen", "Daniel"];
+      for (const name of preferred) {
+        const match = voices.find(v => v.lang.startsWith("en") && v.name.includes(name));
+        if (match) return match;
+      }
+      return voices.find(v => v.lang.startsWith("en")) || null;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => getNaturalVoice();
+    }
+
+    function playWelcomeAudio() {
+      // Soft warm chime using Web Audio API
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.12);
+            osc.stop(ctx.currentTime + idx * 0.12 + 0.5);
+          });
+        }
+      } catch (e) {}
+
+      // Voice greeting: "Welcome to Tierra"
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Welcome to Tierra");
+        const voice = getNaturalVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.82;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    loginForm.onsubmit = (e) => {
+      e.preventDefault();
+      const branch = document.getElementById("branchSelect").value;
+      const pwd = document.getElementById("branchPassword").value.trim();
+      if (BRANCH_PASSWORDS[branch] && BRANCH_PASSWORDS[branch] === pwd) {
+        sessionStorage.setItem(SESSION_KEY, branch);
+        loginError.style.display = "none";
+        loginForm.reset();
+        updateAuthUI();
+        playWelcomeAudio();
+      } else {
+        loginError.style.display = "block";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      updateAuthUI();
+    };
+
+    updateAuthUI();
+
+    render();
+    };
+
+    window.editRecipe = (id) => {
+      const found = recipes.find(r => r.id === id);
+      if (found) openModal(found);
+    };
+
+    window.deleteRecipe = (id) => {
+      if (!confirm("Delete this recipe from the manual?")) return;
+      recipes = recipes.filter(r => r.id !== id);
+      saveRecipes();
+      const BRANCH_PASSWORDS = {
+      "OWNER": "owner2026",
+      "SLOT SHAHAMMA": "1234",
+      "SLOT AL DAHAR": "1235",
+      "DETAILS AL DAHAR": "1236",
+      "TIERRA YAS": "1237",
+      "TIERRA JIMI": "1238"
+    };
+
+    const SESSION_KEY = "tierra_logged_branch";
+    const loginScreen = document.getElementById("loginScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const activeBranchBadge = document.getElementById("activeBranchBadge");
+
+    function isOwner() {
+      return sessionStorage.getItem(SESSION_KEY) === "OWNER";
+    }
+
+    function updateAuthUI() {
+      const branch = sessionStorage.getItem(SESSION_KEY);
+      const addBtn = document.getElementById("addRecipeBtn");
+      const importBtn = document.getElementById("importBtn");
+
+      if (branch && BRANCH_PASSWORDS[branch]) {
+        loginScreen.classList.add("hidden");
+        activeBranchBadge.textContent = branch === "OWNER" ? "👑 OWNER MODE (Full Edit)" : "Branch: " + branch + " (View Only)";
+        activeBranchBadge.style.display = "inline-block";
+        addBtn.style.display = isOwner() ? "inline-block" : "none";
+        importBtn.style.display = isOwner() ? "inline-block" : "none";
+        render();
+      } else {
+        loginScreen.classList.remove("hidden");
+        activeBranchBadge.style.display = "none";
+      }
+    }
+
+    function getNaturalVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = ["Natural", "Google US English", "Google UK English Female", "Samantha", "Jenny", "Aria", "Karen", "Daniel"];
+      for (const name of preferred) {
+        const match = voices.find(v => v.lang.startsWith("en") && v.name.includes(name));
+        if (match) return match;
+      }
+      return voices.find(v => v.lang.startsWith("en")) || null;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => getNaturalVoice();
+    }
+
+    function playWelcomeAudio() {
+      // Soft warm chime using Web Audio API
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.12);
+            osc.stop(ctx.currentTime + idx * 0.12 + 0.5);
+          });
+        }
+      } catch (e) {}
+
+      // Voice greeting: "Welcome to Tierra"
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Welcome to Tierra");
+        const voice = getNaturalVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.82;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    loginForm.onsubmit = (e) => {
+      e.preventDefault();
+      const branch = document.getElementById("branchSelect").value;
+      const pwd = document.getElementById("branchPassword").value.trim();
+      if (BRANCH_PASSWORDS[branch] && BRANCH_PASSWORDS[branch] === pwd) {
+        sessionStorage.setItem(SESSION_KEY, branch);
+        loginError.style.display = "none";
+        loginForm.reset();
+        updateAuthUI();
+        playWelcomeAudio();
+      } else {
+        loginError.style.display = "block";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      updateAuthUI();
+    };
+
+    updateAuthUI();
+
+    render();
+    };
+
+    window.switchProcTab = (btn, mode, id) => {
+      const container = btn.closest("div").parentElement.parentElement;
+      container.querySelectorAll(".proc-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      const stepList = container.querySelector(".step-list");
+      const audioPanel = container.querySelector(".audio-panel");
+      if (mode === "audio") {
+        stepList.style.display = "none";
+        audioPanel.classList.add("active");
+        const playBtn = audioPanel.querySelector(".btn-primary");
+        playRecipeAudio(id, playBtn);
+      } else {
+        stepList.style.display = "flex";
+        audioPanel.classList.remove("active");
+        stopRecipeAudio(audioPanel.querySelector(".btn-outline"));
+      }
+    };
+
+    window.playRecipeAudio = (id, btn) => {
+      if (!("speechSynthesis" in window)) {
+        alert("Sorry, your browser does not support text-to-speech audio.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const recipe = recipes.find(r => r.id === id);
+      if (!recipe || !recipe.steps || recipe.steps.length === 0) return;
+
+      const panel = btn.closest(".audio-panel");
+      const statusEl = panel.querySelector(".audio-status");
+      const text = `${recipe.name}. Procedure. ` + recipe.steps.map((s, i) => `Step ${i + 1}: ${s}`).join(" ");
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = getNaturalVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = 0.86;
+      utter.pitch = 1.0;
+      utter.onstart = () => { statusEl.textContent = "🔊 Playing procedure..."; };
+      utter.onend = () => { statusEl.textContent = "Finished."; };
+      utter.onerror = () => { statusEl.textContent = "Audio stopped."; };
+      window.speechSynthesis.speak(utter);
+    };
+
+    window.stopRecipeAudio = (btn) => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      const panel = btn.closest(".audio-panel");
+      if (panel) {
+        panel.querySelector(".audio-status").textContent = "Stopped.";
+      }
+    };
+
+    document.getElementById("searchInput").oninput = (e) => {
+      searchQuery = e.target.value;
+      renderRecipes();
+    };
+
+    // Export / Import
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tierra-cafe-recipes.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importBtn").onclick = () => {
+      document.getElementById("importFile").click();
+    };
+
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            recipes = imported;
+            saveRecipes();
+            const BRANCH_PASSWORDS = {
+      "OWNER": "owner2026",
+      "SLOT SHAHAMMA": "1234",
+      "SLOT AL DAHAR": "1235",
+      "DETAILS AL DAHAR": "1236",
+      "TIERRA YAS": "1237",
+      "TIERRA JIMI": "1238"
+    };
+
+    const SESSION_KEY = "tierra_logged_branch";
+    const loginScreen = document.getElementById("loginScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const activeBranchBadge = document.getElementById("activeBranchBadge");
+
+    function isOwner() {
+      return sessionStorage.getItem(SESSION_KEY) === "OWNER";
+    }
+
+    function updateAuthUI() {
+      const branch = sessionStorage.getItem(SESSION_KEY);
+      const addBtn = document.getElementById("addRecipeBtn");
+      const importBtn = document.getElementById("importBtn");
+
+      if (branch && BRANCH_PASSWORDS[branch]) {
+        loginScreen.classList.add("hidden");
+        activeBranchBadge.textContent = branch === "OWNER" ? "👑 OWNER MODE (Full Edit)" : "Branch: " + branch + " (View Only)";
+        activeBranchBadge.style.display = "inline-block";
+        addBtn.style.display = isOwner() ? "inline-block" : "none";
+        importBtn.style.display = isOwner() ? "inline-block" : "none";
+        render();
+      } else {
+        loginScreen.classList.remove("hidden");
+        activeBranchBadge.style.display = "none";
+      }
+    }
+
+    function getNaturalVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = ["Natural", "Google US English", "Google UK English Female", "Samantha", "Jenny", "Aria", "Karen", "Daniel"];
+      for (const name of preferred) {
+        const match = voices.find(v => v.lang.startsWith("en") && v.name.includes(name));
+        if (match) return match;
+      }
+      return voices.find(v => v.lang.startsWith("en")) || null;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => getNaturalVoice();
+    }
+
+    function playWelcomeAudio() {
+      // Soft warm chime using Web Audio API
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.12);
+            osc.stop(ctx.currentTime + idx * 0.12 + 0.5);
+          });
+        }
+      } catch (e) {}
+
+      // Voice greeting: "Welcome to Tierra"
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Welcome to Tierra");
+        const voice = getNaturalVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.82;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    loginForm.onsubmit = (e) => {
+      e.preventDefault();
+      const branch = document.getElementById("branchSelect").value;
+      const pwd = document.getElementById("branchPassword").value.trim();
+      if (BRANCH_PASSWORDS[branch] && BRANCH_PASSWORDS[branch] === pwd) {
+        sessionStorage.setItem(SESSION_KEY, branch);
+        loginError.style.display = "none";
+        loginForm.reset();
+        updateAuthUI();
+        playWelcomeAudio();
+      } else {
+        loginError.style.display = "block";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      updateAuthUI();
+    };
+
+    updateAuthUI();
+
+    render();
+            alert("Recipes imported successfully!");
+          } else {
+            alert("Invalid JSON format.");
+          }
+        } catch (err) {
+          alert("Could not read JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    const BRANCH_PASSWORDS = {
+      "OWNER": "owner2026",
+      "SLOT SHAHAMMA": "1234",
+      "SLOT AL DAHAR": "1235",
+      "DETAILS AL DAHAR": "1236",
+      "TIERRA YAS": "1237",
+      "TIERRA JIMI": "1238"
+    };
+
+    const SESSION_KEY = "tierra_logged_branch";
+    const loginScreen = document.getElementById("loginScreen");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const activeBranchBadge = document.getElementById("activeBranchBadge");
+
+    function isOwner() {
+      return sessionStorage.getItem(SESSION_KEY) === "OWNER";
+    }
+
+    function updateAuthUI() {
+      const branch = sessionStorage.getItem(SESSION_KEY);
+      const addBtn = document.getElementById("addRecipeBtn");
+      const importBtn = document.getElementById("importBtn");
+
+      if (branch && BRANCH_PASSWORDS[branch]) {
+        loginScreen.classList.add("hidden");
+        activeBranchBadge.textContent = branch === "OWNER" ? "👑 OWNER MODE (Full Edit)" : "Branch: " + branch + " (View Only)";
+        activeBranchBadge.style.display = "inline-block";
+        addBtn.style.display = isOwner() ? "inline-block" : "none";
+        importBtn.style.display = isOwner() ? "inline-block" : "none";
+        render();
+      } else {
+        loginScreen.classList.remove("hidden");
+        activeBranchBadge.style.display = "none";
+      }
+    }
+
+    function getNaturalVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = ["Natural", "Google US English", "Google UK English Female", "Samantha", "Jenny", "Aria", "Karen", "Daniel"];
+      for (const name of preferred) {
+        const match = voices.find(v => v.lang.startsWith("en") && v.name.includes(name));
+        if (match) return match;
+      }
+      return voices.find(v => v.lang.startsWith("en")) || null;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => getNaturalVoice();
+    }
+
+    function playWelcomeAudio() {
+      // Soft warm chime using Web Audio API
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.12);
+            osc.stop(ctx.currentTime + idx * 0.12 + 0.5);
+          });
+        }
+      } catch (e) {}
+
+      // Voice greeting: "Welcome to Tierra"
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Welcome to Tierra");
+        const voice = getNaturalVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.82;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    loginForm.onsubmit = (e) => {
+      e.preventDefault();
+      const branch = document.getElementById("branchSelect").value;
+      const pwd = document.getElementById("branchPassword").value.trim();
+      if (BRANCH_PASSWORDS[branch] && BRANCH_PASSWORDS[branch] === pwd) {
+        sessionStorage.setItem(SESSION_KEY, branch);
+        loginError.style.display = "none";
+        loginForm.reset();
+        updateAuthUI();
+        playWelcomeAudio();
+      } else {
+        loginError.style.display = "block";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      updateAuthUI();
+    };
+
+    updateAuthUI();
+
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
