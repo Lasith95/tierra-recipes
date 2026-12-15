@@ -158,9 +158,10 @@
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-16">
     <!-- Main Navigation Tabs -->
-    <div class="no-print flex gap-2 mb-6 border-b border-[#e0d5c8] pb-3">
+    <div class="no-print flex flex-wrap gap-2 mb-6 border-b border-[#e0d5c8] pb-3">
       <button id="tabRecipes" onclick="switchMainTab('recipes')" class="px-5 py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm transition">📖 Recipe Manual</button>
       <button id="tabStock" onclick="switchMainTab('stock')" class="px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition">📦 Stock Order</button>
+      <button id="tabTrouble" onclick="switchMainTab('trouble')" class="px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition">🔧 Troubleshooting</button>
     </div>
 
     <div id="recipesSection">
@@ -210,6 +211,16 @@
           </table>
         </div>
       </div>
+    </div>
+
+    <!-- Troubleshooting Section -->
+    <div id="troubleSection" class="hidden">
+      <div class="bg-white rounded-2xl border border-[#e0d5c8] shadow-md p-5 mb-6">
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-espresso mb-1">Barista Troubleshooting &amp; FAQ</h2>
+        <p class="text-xs sm:text-sm text-muted mb-4">Select a main category, then tap any question to flip and view the Diagnosis &amp; Treatment.</p>
+        <div class="flex flex-wrap gap-2" id="troubleCategoryBar"></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="troubleGrid"></div>
     </div>
   </main>
 
@@ -2103,19 +2114,32 @@
     window.switchMainTab = (tab) => {
       const recipesSec = document.getElementById("recipesSection");
       const stockSec = document.getElementById("stockSection");
+      const troubleSec = document.getElementById("troubleSection");
       const tabR = document.getElementById("tabRecipes");
       const tabS = document.getElementById("tabStock");
+      const tabT = document.getElementById("tabTrouble");
+
+      const activeCls = "px-5 py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm transition";
+      const idleCls = "px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition";
+
+      recipesSec.classList.add("hidden");
+      stockSec.classList.add("hidden");
+      troubleSec.classList.add("hidden");
+      tabR.className = idleCls;
+      tabS.className = idleCls;
+      tabT.className = idleCls;
+
       if (tab === "stock") {
-        recipesSec.classList.add("hidden");
         stockSec.classList.remove("hidden");
-        tabS.className = "px-5 py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm transition";
-        tabR.className = "px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition";
+        tabS.className = activeCls;
         renderStockTable();
+      } else if (tab === "trouble") {
+        troubleSec.classList.remove("hidden");
+        tabT.className = activeCls;
+        renderTroubleshooting();
       } else {
-        stockSec.classList.add("hidden");
         recipesSec.classList.remove("hidden");
-        tabR.className = "px-5 py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm transition";
-        tabS.className = "px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition";
+        tabR.className = activeCls;
       }
     };
 
@@ -2327,6 +2351,229 @@
     }
 
     syncFromGoogleSheets();
+
+    // === TROUBLESHOOTING DATA & LOGIC ===
+    const TROUBLE_DATA = [
+      // Grinders
+      {
+        cat: "Grinders",
+        q: "My grinder is blocked - the motor sounds as though it is turning, but nothing is coming out.",
+        d: "Check that the hopper gate is open. If the gate is open but the grinder is not dispensing any coffee, then you have probably either ground the coffee much too finely or you are using an extremely oily dark roast. It takes only a couple of seconds of grinding too finely to choke up your grinder. Some designs are more prone to this issue than others.",
+        t: "Close the hopper gate, remove the hopper, grab the hoover, and vacuum out all the retained grinds from the throat of the grinder and above the burrs."
+      },
+      {
+        cat: "Grinders",
+        q: "My grinder is blocked — the motor is not turning and nothing is coming out.",
+        d: "Same as above: hopper gate closed, coffee ground much too finely, or using an extremely oily dark roast that choked the grinder.",
+        t: "Don't attempt to get the motor turning again until you've removed all the grinds that you can, lest you blow the capacitor (the part that kick-starts the motor). Capacitors burn out easily when grinders jam. The blades should begin to spin after you clear the grinds from the throat and above the burrs. If the blades still won't spin, a full-scale cleaning involving opening up the burr carrier will be necessary—get help from a trained person."
+      },
+      {
+        cat: "Grinders",
+        q: "My grinder just doesn't seem to be accurate enough. When my shot times are too short, I adjust the grind coarser. Nothing happens for a couple of shots, and then the shots go way too fast.",
+        d: "This is a grind-retention issue.",
+        t: "Purging the proper quantity of grinds from the grinder will alleviate this issue. Refer to the grind-retention chart in Lesson 2.4."
+      },
+      {
+        cat: "Grinders",
+        q: "I have a stepped grinder, and when I adjust the grind setting, the difference between each grinder setting seems to be too big. When I change the setting by just one step, the shot times change by as much as 10 seconds.",
+        d: "Some grinders are classed as 'stepped', meaning the grind setting changes in steps instead of by a variable amount. The change of one step may adjust the grind more than you want it to (common in older designs and some digital motor-driven interfaces).",
+        t: "When you want a grind setting in-between two steps, alter your beverage weight slightly to increase or decrease extraction as required. If using a machine with preset shot sizes, use the finer grind setting and reduce your dose of coffee slightly to allow for an increased flow rate."
+      },
+      {
+        cat: "Grinders",
+        q: "My grinder is not switching on, but everything appears to be normal.",
+        d: "Certain grinder designs have a hopper safety switch (a plastic pin that lodges into a housing when the hopper is tightly screwed onto the grinder). On other models, a circuit breaker located on the side or bottom of the grinder cuts off the current when the machine experiences a considerable load.",
+        t: "Ensure that the hopper is seated correctly in the grinder and try tightening the screw that fastens the hopper onto the grinder. If the external circuit breaker button is pushed out on your Mahlkoenig EK43 model grinder, follow the manufacturer's user manual."
+      },
+
+      // Espresso Machines
+      {
+        cat: "Espresso Machines",
+        q: "My machine is making a whirring noise.",
+        d: "It sounds as though the machine's pump is 'pressure hunting'. That means there's not enough incoming water pressure—maybe the water supply to the machine has been cut off.",
+        t: "Don't attempt to run the pump at all until this situation is resolved. Pumps that get air in them burn out very quickly."
+      },
+      {
+        cat: "Espresso Machines",
+        q: "When I flush the group, the group head makes a hissing noise.",
+        d: "This usually means the water coming out of the machine has boiled. Machines sitting idle can overheat, or overheat if you've been running more water out than appropriate. It can also occur when the water supply is cut off (boiler filled with air), or at high altitudes where the boiling point is lower.",
+        t: "Try to reduce the amount of water coming out of your machine when rinsing. Don't use the group head as a font to clean equipment; just use it for espresso making."
+      },
+      {
+        cat: "Espresso Machines",
+        q: "I can't get the portafilter into the group head.",
+        d: "Usually means you aren't holding the filter basket perfectly horizontal. Other causes: buildup of coffee residue on the shower screen or around the gasket, filter basket not housed correctly, basket too big for the portafilter, or you have dosed much too much coffee.",
+        t: "Focus on leveling the basket, not the handle of the portafilter (handles usually angle slightly downwards). Give the group seals a good scrub. Try pushing the basket in deeper. Be sure you have zeroed the portafilter correctly on the scale, and ensure you aren't overdosing the basket."
+      },
+      {
+        cat: "Espresso Machines",
+        q: "Pucks of coffee are getting stuck to the shower screen when I remove the portafilter.",
+        d: "This usually signifies that you are running at quite high pressure on your pump.",
+        t: "Check the pump pressure and mention this issue to a qualified person. If a puck gets stuck, catch it in the portafilter by holding it under the group head while flushing a small amount of water. If it falls onto the drip tray, do not flush it down the drain—push it to the side, let it dry a little, and remove it to a bin."
+      },
+      {
+        cat: "Espresso Machines",
+        q: "My group head is leaking during the shot.",
+        d: "The rubber gasket may be wearing out or cracked. Or there is a buildup of coffee residue around the gasket (from forgetting to wipe the top of the filter basket). Possibly, you just aren't pushing the handle far enough.",
+        t: "Give the gasket a cleaning. Gaskets should be changed at least twice a year (over time they get hard and crack). Be sure to remove any grinds from the top of the filter basket before insertion."
+      },
+      {
+        cat: "Espresso Machines",
+        q: "My portafilters are not locking into place properly. Sometimes during brewing they slip back and fall out onto the drip tray, making a big mess.",
+        d: "This sounds like a cleaning issue. The gaskets can be lubricated by a buildup of coffee oils, allowing portafilters to slowly ease their way out under load. Also occurs after several (e.g., six) months when the rubber hardens.",
+        t: "Clean the gasket with coffee soap and a small scrubbing brush."
+      },
+
+      // Boilers & Steam Wands
+      {
+        cat: "Boilers & Steam Wands",
+        q: "My steam wand is too aggressive. Milk keeps spilling out of my milk pitcher.",
+        d: "This could be caused by excessive steam boiler pressure, or having very large holes in the steam wand tip.",
+        t: "Check the pressure gauge; if it is higher than 1.3 bars or higher than usual, ask a qualified person to assist. If you serve large drinks or steam for multiple drinks at once, use a larger milk pitcher to steam in and transfer to a smaller pitcher if needed."
+      },
+      {
+        cat: "Boilers & Steam Wands",
+        q: "It is taking too long to heat up my milk.",
+        d: "This might result from insufficient boiler pressure or a blockage in the steam wand tip.",
+        t: "First, check that your steam wand tip is not blocked by milk residue (consult a qualified person before unscrewing it). Check the pressure gauge; if lower than 1 bar, milk heats slowly—consult a qualified person before increasing boiler pressure. An easier solution might be a steam wand tip with larger holes."
+      },
+      {
+        cat: "Boilers & Steam Wands",
+        q: "My steam wand tip is droopy and won't stay in position.",
+        d: "A spring positioned where the steam wand attaches to the machine provides tension. When it becomes droopy, the spring needs to be stretched or replaced to increase resistance.",
+        t: "A qualified person can service the steam wand."
+      },
+      {
+        cat: "Boilers & Steam Wands",
+        q: "My steam wand tip is squeaky and/or won't move freely.",
+        d: "Over time, the housing builds up residue.",
+        t: "A qualified person can service the steam wand and apply some food-safe silicone lubricant to allow the steam wand to move freely."
+      },
+      {
+        cat: "Boilers & Steam Wands",
+        q: "My steam wand makes a horrible squealing noise every time I steam milk.",
+        d: "You might have underaerated your milk, not opened up the steam wand valve far enough, or have insufficient pressure in your steam boiler.",
+        t: "Increase your aeration to 20% or more and spin the steam knob far enough. Older machines lose pressure if you draw lots of hot water for teas/americanos—consider using a kettle or urn for hot water (in collaboration with management)."
+      },
+
+      // Milk
+      {
+        cat: "Milk",
+        q: "My milk is too bubbly.",
+        d: "This usually signifies that you added air to the milk late in the process, you overaerated your milk, or both.",
+        t: "Entrain air before the milk warms to body temperature. Don't attempt to aerate milk over 50% except to make cappuccinos, which traditionally require around 66% aeration."
+      },
+      {
+        cat: "Milk",
+        q: "My milk isn't foamy enough.",
+        d: "When milk is underaerated, you have increased the volume by less than 20%.",
+        t: "Spend more time at the beginning of the steaming process with the steam wand at the surface. If your machine has a rotating steam wand valve, you might need to open the valve a little more."
+      },
+      {
+        cat: "Milk",
+        q: "The last drink I make foams differently and tastes different from the first drink I make from the same bottle.",
+        d: "Your milk might be unhomogenised. In unhomogenised milk, the cream floats to the top and eventually forms a separate layer.",
+        t: "If your milk is unhomogenised, give the bottle a good shake before you portion the milk out, in order to mix in the cream."
+      },
+      {
+        cat: "Milk",
+        q: "The foam begins breaking up immediately after I finish steaming my milk.",
+        d: "The milk may have gone sour, there may have been some change in the cows' diet, or lipolysis (lipase enzyme multiplying) is occurring. It could also be the result of UV light damage.",
+        t: "Sour milk can't hold foam at all. Check to ensure that your milk is not being stored in direct exposure to sunlight."
+      },
+
+      // Drinks
+      {
+        cat: "Drinks",
+        q: "I see coffee grinds in the bottom of customers' cups.",
+        d: "Coffee grinds being pushed through the holes in the filter basket (very small particles are normal; numerous/larger ones mean spouts or naked portafilter base got covered in grinds during dosing). Can also be caused by grinder burrs becoming blunt.",
+        t: "Keep portafilter spouts off the work surface—tamp with spouts leaning off the bench. Keep a paintbrush near the grinder to clean excess grinds. If burrs have done more than ~1,000 kg of beans, order replacement burrs."
+      },
+      {
+        cat: "Drinks",
+        q: "Why is my beverage weight smaller (or larger) this time than it was the last time I made a shot?",
+        d: "Coffee grinds absorb water (1.4 g of water per 1 g of coffee). If your beverage is unexpectedly small, you probably overdosed the coffee. If unexpectedly large, you probably underdosed.",
+        t: "Check, using a scale, to ensure the grinder timer is correctly calibrated."
+      },
+      {
+        cat: "Drinks",
+        q: "The foam on my drinks breaks up faster than it does when I use my colleagues' milk.",
+        d: "When large bubbles are mixed amongst smaller ones, the bigger bubbles steal air away from the smaller ones, causing milk foam to break up quickly (Ostwald ripening).",
+        t: "To make only small bubbles, add air at the beginning of steaming and do not aerate by more than 66% (closer to 30% produces smaller bubbles)."
+      },
+      {
+        cat: "Drinks",
+        q: "When I split my milk, the first drink is always foamier than the second.",
+        d: "Refer to the Four Quarters Method protocol (Lesson 4.4).",
+        t: "Do not delay the milk-splitting process by more than 10 seconds after steaming. Wipe, purge, then immediately split the milk. Ensure you pour three-quarters out with the first split and don't pour too slowly."
+      },
+      {
+        cat: "Drinks",
+        q: "Customers have complained that my drinks are too cold, but they feel very hot on my hand when I'm heating the milk.",
+        d: "Complaints usually begin when serving temperature is below 55°C. Unheated ceramic cups take 5°C from a drink, or cups stacked too high on the machine aren't being preheated properly.",
+        t: "Restock cups onto the top of the espresso machine (don't stack more than three rows high). Regularly use a digital thermometer to test serving temperatures."
+      }
+    ];
+
+    let activeTroubleCat = "Grinders";
+
+    function renderTroubleshooting() {
+      const cats = ["Grinders", "Espresso Machines", "Boilers & Steam Wands", "Milk", "Drinks"];
+      const bar = document.getElementById("troubleCategoryBar");
+      bar.innerHTML = "";
+      cats.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = c === activeTroubleCat
+          ? "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-terracotta text-white shadow-sm transition cursor-pointer"
+          : "px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-[#faf6f0] text-muted border border-[#e0d5c8] hover:bg-latte transition cursor-pointer";
+        btn.textContent = c;
+        btn.onclick = () => {
+          activeTroubleCat = c;
+          renderTroubleshooting();
+        };
+        bar.appendChild(btn);
+      });
+
+      const grid = document.getElementById("troubleGrid");
+      grid.innerHTML = "";
+      TROUBLE_DATA.filter(item => item.cat === activeTroubleCat).forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "card group";
+        card.onclick = () => card.classList.toggle("flipped");
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-front rounded-2xl border border-[#e6d8c8] shadow-md group-hover:shadow-xl group-hover:-translate-y-1 transition-all duration-300 bg-white flex flex-col overflow-hidden">
+              <div class="h-3 w-full bg-gradient-to-r from-[#3b2314] via-[#5c361e] to-[#7c4928]"></div>
+              <div class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-white to-[#fdf8f3]">
+                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold border bg-[#f5ebe0] text-[#4a2c18] border-[#e2cbb5] mb-3">🔧 ${escapeHtml(item.cat)} • Q${idx + 1}</span>
+                <h3 class="text-base sm:text-lg font-bold text-espresso leading-snug">${escapeHtml(item.q)}</h3>
+                <span class="mt-5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-latte text-[11px] font-bold uppercase tracking-wider text-roast">Tap for Diagnosis &amp; Treatment →</span>
+              </div>
+            </div>
+            <div class="card-back rounded-2xl border border-[#e0d5c8] shadow-2xl bg-white flex flex-col overflow-hidden">
+              <div class="bg-gradient-to-r from-[#3b2314] via-[#5c361e] to-[#7c4928] text-white px-5 py-4">
+                <span class="text-[11px] font-bold uppercase tracking-wider bg-black/20 px-2.5 py-0.5 rounded-full">🔧 ${escapeHtml(item.cat)}</span>
+                <h3 class="text-base sm:text-lg font-bold leading-snug mt-2">${escapeHtml(item.q)}</h3>
+              </div>
+              <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+                <div class="bg-[#fdf3e7] border border-[#f0d6b8] border-l-4 border-l-amber-600 p-4 rounded-xl">
+                  <p class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1.5">🔍 Diagnosis</p>
+                  <p class="text-sm text-espresso leading-relaxed">${escapeHtml(item.d)}</p>
+                </div>
+                <div class="bg-[#eef6f1] border border-[#c8dcd2] border-l-4 border-l-emerald-700 p-4 rounded-xl">
+                  <p class="text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5">✅ Treatment</p>
+                  <p class="text-sm text-espresso leading-relaxed">${escapeHtml(item.t)}</p>
+                </div>
+              </div>
+              <div class="no-print flex items-center justify-between px-4 py-2.5 bg-[#faf7f3] border-t border-[#e0d5c8]" onclick="event.stopPropagation()">
+                <button class="px-3 py-1 rounded-lg border border-[#e0d5c8] text-xs font-semibold text-espresso hover:bg-latte" onclick="this.closest('.card').classList.remove('flipped')">← Flip Back</button>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
