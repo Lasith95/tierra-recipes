@@ -2253,6 +2253,81 @@
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     };
 
+    // === GOOGLE SHEETS LIVE SYNC ===
+    const SHEET_CSV_URLS = [
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1snXZ-7yo19Rc-ITUb4PMx4VU882uYVyEgSnn26uR7e8IE0_xQfuCIag-WwbOtnkfakM5RXGjsbHE/pub?output=csv",
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzzxY1VBEzfoTtNPX0o_XXUxlbDeuDMRllJxKxHaFWd9xCC3iivS9KgvKSkCuAC7H7hJWRwQc7xeX0/pub?output=csv"
+    ];
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cur); cur = ""; }
+          else if (ch === '\r' && next === '\n') { row.push(cur); rows.push(row); row = []; cur = ""; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(cur); rows.push(row); row = []; cur = ""; }
+          else { cur += ch; }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+
+    async function syncFromGoogleSheets() {
+      for (const url of SHEET_CSV_URLS) {
+        try {
+          const res = await fetch(url + "&t=" + Date.now());
+          if (!res.ok) continue;
+          const text = await res.text();
+          const rows = parseCSV(text).filter(r => r.some(c => c.trim() !== ""));
+          if (rows.length < 2) continue;
+          const headers = rows[0].map(h => h.trim().toLowerCase());
+
+          if (headers.includes("name") && headers.includes("ingredients")) {
+            const idx = (col) => headers.indexOf(col);
+            const loaded = rows.slice(1).map((r, i) => ({
+              id: "gs_" + i,
+              name: (r[idx("name")] || "").trim(),
+              category: (r[idx("category")] || "Hot Drinks").trim(),
+              yieldSize: (r[idx("yieldsize")] || "").trim(),
+              prepTime: (r[idx("preptime")] || "").trim(),
+              ingredients: (r[idx("ingredients")] || "").split(/[;\n]+/).map(s => s.trim()).filter(Boolean),
+              steps: (r[idx("steps")] || "").split(/[;\n]+/).map(s => s.trim()).filter(Boolean),
+              notes: (r[idx("notes")] || "").trim()
+            })).filter(r => r.name);
+
+            if (loaded.length > 0) {
+              recipes = loaded;
+              saveRecipes();
+              render();
+            }
+          } else if (headers.includes("item")) {
+            const itemIdx = headers.indexOf("item");
+            const loadedItems = rows.slice(1).map(r => (r[itemIdx] || "").trim()).filter(Boolean);
+            if (loadedItems.length > 0) {
+              STOCK_ITEMS = loadedItems;
+              localStorage.setItem(STOCK_ITEMS_KEY, JSON.stringify(STOCK_ITEMS));
+              if (!document.getElementById("stockSection").classList.contains("hidden")) {
+                renderStockTable();
+              }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    syncFromGoogleSheets();
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
