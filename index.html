@@ -157,14 +157,60 @@
   </header>
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-16">
-    <div class="no-print flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-      <div class="w-full md:max-w-sm">
-        <input type="text" id="searchInput" placeholder="Search recipes, ingredients, or notes..." class="w-full px-4 py-2.5 rounded-xl border border-[#e0d5c8] bg-white text-sm text-espresso shadow-sm focus:outline-none focus:ring-2 focus:ring-terracotta" />
-      </div>
-      <div class="flex flex-wrap gap-2" id="categoryBar"></div>
+    <!-- Main Navigation Tabs -->
+    <div class="no-print flex gap-2 mb-6 border-b border-[#e0d5c8] pb-3">
+      <button id="tabRecipes" onclick="switchMainTab('recipes')" class="px-5 py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm transition">📖 Recipe Manual</button>
+      <button id="tabStock" onclick="switchMainTab('stock')" class="px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition">📦 Stock Order</button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="recipeGrid"></div>
+    <div id="recipesSection">
+      <div class="no-print flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div class="w-full md:max-w-sm">
+          <input type="text" id="searchInput" placeholder="Search recipes, ingredients, or notes..." class="w-full px-4 py-2.5 rounded-xl border border-[#e0d5c8] bg-white text-sm text-espresso shadow-sm focus:outline-none focus:ring-2 focus:ring-terracotta" />
+        </div>
+        <div class="flex flex-wrap gap-2" id="categoryBar"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="recipeGrid"></div>
+    </div>
+
+    <!-- Stock Order Section -->
+    <div id="stockSection" class="hidden">
+      <div class="bg-white rounded-2xl border border-[#e0d5c8] shadow-md overflow-hidden">
+        <div class="bg-gradient-to-r from-espresso to-roast text-white p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold">Daily Inventory &amp; Stock Order</h2>
+            <p class="text-xs sm:text-sm text-[#e2d5c8] mt-0.5">Enter Stock On Hand and Stock Order quantities, then export to Excel or send via WhatsApp.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportStockExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition">📊 Download Excel (.csv)</button>
+            <button onclick="sendStockWhatsApp()" class="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs sm:text-sm font-bold shadow transition">💬 Send via WhatsApp</button>
+            <button onclick="clearStockOrder()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold transition">Clear</button>
+          </div>
+        </div>
+        <div class="p-4 border-b border-[#e0d5c8] bg-[#faf6f0] flex flex-wrap items-center justify-between gap-3">
+          <input type="text" id="stockSearchInput" placeholder="Search inventory items..." class="w-full sm:max-w-sm px-3.5 py-2 rounded-xl border border-[#e0d5c8] bg-white text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          <div id="ownerStockControls" class="hidden flex items-center gap-2 w-full sm:w-auto">
+            <input type="text" id="newStockItemInput" placeholder="New item name..." class="flex-1 sm:w-56 px-3.5 py-2 rounded-xl border border-[#e0d5c8] bg-white text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta" />
+            <button onclick="addStockItem()" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-bold shadow transition whitespace-nowrap">+ Add Item</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-latte text-espresso text-xs uppercase tracking-wider border-b border-[#e0d5c8]">
+                <th class="py-3 px-4 w-14">No</th>
+                <th class="py-3 px-4">Item</th>
+                <th class="py-3 px-4 w-36 sm:w-44">Stock On Hand</th>
+                <th class="py-3 px-4 w-36 sm:w-44">Stock Order</th>
+                <th id="stockActionHeader" class="py-3 px-3 w-16 text-center hidden">Action</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y divide-[#efe5d8] text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Add / Edit Modal -->
@@ -2018,6 +2064,194 @@
     updateAuthUI();
 
     render();
+
+    // === STOCK ORDER LOGIC ===
+    const DEFAULT_STOCK_ITEMS = [
+      "Almond Milk", "Coconut Milk", "Lactose Free Milk", "Oat Milk", "Shani Wipping Cream",
+      "La Cream Wipped Cream", "Cococnut Water", "Ginger Ale", "Soda Water", "V60 Filter Papers",
+      "4Oz Paper Cup", "4Oz Paper Cup Lid", "8Oz Paper Cup", "8Oz Paper Cup Lid", "6Oz Pet Cup",
+      "6Oz Pet Cup Lid", "12Oz Pet Cup", "12Oz Pet Cup Lid", "Cup Carrier", "Take-Away Bag",
+      "Stirrer", "Cutlery Set", "Brown Sugar", "White Sugar", "Straw",
+      "Chocolate Powder", "Matcha Powder", "Condensed Milk", "Hibiscus Dry Leaves", "Strawberry Syrup",
+      "Blueberry Syrup", "Passionfruit Syrup", "Cherry Syrup", "Bubblegum syrup", "Lavendra Syrup",
+      "Peach Puree", "Green Tea Bag", "Cascara", "Sprite", "Coca Cola",
+      "Still Water", "Sparkling Water", "White Whine", "Geisha Beans", "Yemen Beans",
+      "Brazil Beans", "Shakiso Beans", "Guji Beans", "Tobacco Beans", "Smoky Beans",
+      "Dips Beans", "Coconut Beans", "Cigar Beans", "Tierra Blend Beans", "Cafetto Cleaner(ESP)",
+      "Sponge", "Tissue Roll"
+    ];
+
+    const STOCK_ITEMS_KEY = "tierra_stock_items_v1";
+    let STOCK_ITEMS = (() => {
+      try {
+        const saved = localStorage.getItem(STOCK_ITEMS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_STOCK_ITEMS];
+    })();
+
+    const STOCK_STORAGE_KEY = "tierra_stock_order_v1";
+    let stockData = {};
+    try {
+      const saved = localStorage.getItem(STOCK_STORAGE_KEY);
+      if (saved) stockData = JSON.parse(saved);
+    } catch (e) {}
+
+    window.switchMainTab = (tab) => {
+      const recipesSec = document.getElementById("recipesSection");
+      const stockSec = document.getElementById("stockSection");
+      const tabR = document.getElementById("tabRecipes");
+      const tabS = document.getElementById("tabStock");
+      if (tab === "stock") {
+        recipesSec.classList.add("hidden");
+        stockSec.classList.remove("hidden");
+        tabS.className = "px-5 py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm transition";
+        tabR.className = "px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition";
+        renderStockTable();
+      } else {
+        stockSec.classList.add("hidden");
+        recipesSec.classList.remove("hidden");
+        tabR.className = "px-5 py-2.5 rounded-xl bg-terracotta text-white font-bold text-sm shadow-sm transition";
+        tabS.className = "px-5 py-2.5 rounded-xl bg-white text-espresso border border-[#e0d5c8] hover:bg-latte font-bold text-sm transition";
+      }
+    };
+
+    function renderStockTable() {
+      const ownerControls = document.getElementById("ownerStockControls");
+      const actionHeader = document.getElementById("stockActionHeader");
+      if (ownerControls) ownerControls.classList.toggle("hidden", !isOwner());
+      if (actionHeader) actionHeader.classList.toggle("hidden", !isOwner());
+
+      const tbody = document.getElementById("stockTableBody");
+      const q = (document.getElementById("stockSearchInput").value || "").trim().toLowerCase();
+      tbody.innerHTML = "";
+      STOCK_ITEMS.forEach((item, idx) => {
+        if (q && !item.toLowerCase().includes(q)) return;
+        const rowData = stockData[item] || { onHand: "", order: "" };
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-[#fdf8f3] transition";
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 text-muted font-semibold">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-semibold text-espresso">${escapeHtml(item)}</td>
+          <td class="py-2 px-4">
+            <input type="text" value="${escapeHtml(rowData.onHand)}" placeholder="0"
+              oninput="updateStockValue('${item.replace(/'/g, "\\'")}', 'onHand', this.value)"
+              class="w-full px-3 py-1.5 rounded-lg border border-[#e0d5c8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </td>
+          <td class="py-2 px-4">
+            <input type="text" value="${escapeHtml(rowData.order)}" placeholder="0"
+              oninput="updateStockValue('${item.replace(/'/g, "\\'")}', 'order', this.value)"
+              class="w-full px-3 py-1.5 rounded-lg border border-[#e0d5c8] bg-white text-sm font-semibold text-terracotta-dark focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </td>
+          ${isOwner() ? `
+          <td class="py-2 px-3 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="editStockItem(${idx})" title="Edit item name" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-600 text-amber-800 hover:text-white text-xs font-bold border border-amber-200 transition">✎</button>
+              <button onclick="removeStockItem(${idx})" title="Remove item" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold border border-red-200 transition">✕</button>
+            </div>
+          </td>` : ""}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.addStockItem = () => {
+      if (!isOwner()) return;
+      const input = document.getElementById("newStockItemInput");
+      const name = (input.value || "").trim();
+      if (!name) return;
+      if (STOCK_ITEMS.some(i => i.toLowerCase() === name.toLowerCase())) {
+        alert("This item is already in the list.");
+        return;
+      }
+      STOCK_ITEMS.push(name);
+      localStorage.setItem(STOCK_ITEMS_KEY, JSON.stringify(STOCK_ITEMS));
+      input.value = "";
+      renderStockTable();
+    };
+
+    window.editStockItem = (idx) => {
+      if (!isOwner()) return;
+      const oldName = STOCK_ITEMS[idx];
+      const newName = prompt("Edit item name:", oldName);
+      if (newName === null) return;
+      const trimmed = newName.trim();
+      if (!trimmed || trimmed === oldName) return;
+      if (STOCK_ITEMS.some((i, j) => j !== idx && i.toLowerCase() === trimmed.toLowerCase())) {
+        alert("An item with this name already exists.");
+        return;
+      }
+      if (stockData[oldName]) {
+        stockData[trimmed] = stockData[oldName];
+        delete stockData[oldName];
+        localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(stockData));
+      }
+      STOCK_ITEMS[idx] = trimmed;
+      localStorage.setItem(STOCK_ITEMS_KEY, JSON.stringify(STOCK_ITEMS));
+      renderStockTable();
+    };
+
+    window.removeStockItem = (idx) => {
+      if (!isOwner()) return;
+      const item = STOCK_ITEMS[idx];
+      if (!confirm(`Remove "${item}" from the stock list?`)) return;
+      STOCK_ITEMS.splice(idx, 1);
+      localStorage.setItem(STOCK_ITEMS_KEY, JSON.stringify(STOCK_ITEMS));
+      renderStockTable();
+    };
+
+    window.updateStockValue = (item, field, val) => {
+      if (!stockData[item]) stockData[item] = { onHand: "", order: "" };
+      stockData[item][field] = val;
+      localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(stockData));
+    };
+
+    document.getElementById("stockSearchInput").oninput = renderStockTable;
+
+    window.clearStockOrder = () => {
+      if (!confirm("Clear all Stock On Hand and Stock Order entries?")) return;
+      stockData = {};
+      localStorage.removeItem(STOCK_STORAGE_KEY);
+      renderStockTable();
+    };
+
+    window.exportStockExcel = () => {
+      const branch = sessionStorage.getItem(SESSION_KEY) || "Tierra Cafe";
+      const dateStr = new Date().toLocaleDateString();
+      let csv = `"Tierra Specialty Cafe - Stock Order"\n"Branch:","${branch}","Date:","${dateStr}"\n\n"No","Item","Stock On Hand","Stock Order"\n`;
+      STOCK_ITEMS.forEach((item, idx) => {
+        const d = stockData[item] || { onHand: "", order: "" };
+        csv += `${idx + 1},"${item.replace(/"/g, '""')}","${(d.onHand || "").replace(/"/g, '""')}","${(d.order || "").replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tierra-Stock-Order-${branch.replace(/\s+/g, "-")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.sendStockWhatsApp = () => {
+      const branch = sessionStorage.getItem(SESSION_KEY) || "Tierra Cafe";
+      const dateStr = new Date().toLocaleDateString();
+      const lines = [];
+      STOCK_ITEMS.forEach((item, idx) => {
+        const d = stockData[item];
+        if (d && (d.onHand.trim() !== "" || d.order.trim() !== "")) {
+          lines.push(`${idx + 1}. ${item} | On Hand: ${d.onHand || "0"} | Order: ${d.order || "0"}`);
+        }
+      });
+      if (lines.length === 0) {
+        alert("Please enter at least one Stock On Hand or Stock Order value first.");
+        return;
+      }
+      const msg = `*TIERRA SPECIALTY CAFE - STOCK ORDER*\nBranch: *${branch}*\nDate: ${dateStr}\n\n` + lines.join("\n");
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    };
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
